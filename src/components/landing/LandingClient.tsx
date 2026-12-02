@@ -1,0 +1,103 @@
+"use client";
+
+import { useState } from "react";
+import { AiAssistantWidget } from "@/components/AiAssistantWidget";
+import {
+  ContactsFeedbackSection,
+  type FeedbackSubmitPayload,
+} from "@/components/landing/ContactsFeedbackSection";
+import { Footer } from "@/components/landing/Footer";
+import { Header } from "@/components/landing/Header";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { ProcessSection } from "@/components/landing/ProcessSection";
+import { ServicesSection } from "@/components/landing/ServicesSection";
+import { StatsAndAboutSection } from "@/components/landing/StatsAndAboutSection";
+import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
+import type {
+  QaEntryItem,
+  ServiceItem,
+  SiteContentBundle,
+} from "@/lib/default-data";
+
+interface LandingClientProps {
+  initialContent: SiteContentBundle;
+  initialServices: ServiceItem[];
+  initialQa: QaEntryItem[];
+}
+
+export function LandingClient({
+  initialContent,
+  initialServices,
+  initialQa,
+}: LandingClientProps) {
+  const [selectedServiceTitle, setSelectedServiceTitle] = useState(
+    initialServices[0]?.title ?? ""
+  );
+  const [assistantQuickPrompt, setAssistantQuickPrompt] = useState<{
+    id: number;
+    text: string;
+  } | null>(null);
+
+  const handleSelectServiceForBooking = (title: string) => {
+    setSelectedServiceTitle(title);
+    const contactsEl = document.getElementById("contacts");
+    contactsEl?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleAskAssistant = (prompt: string) => {
+    setAssistantQuickPrompt({ id: Date.now(), text: prompt });
+  };
+
+  const handleSubmitFeedback = async (payload: FeedbackSubmitPayload) => {
+    // На Шаге 3 (визуальный этап) имитируем отправку при отсутствии API; на Шаге 4–5 подключим POST /api/feedback
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    void payload;
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header
+        brandName={initialContent.contacts.brandName}
+        phone={initialContent.contacts.phone}
+      />
+
+      <main className="flex-1">
+        <HeroSection
+          hero={initialContent.hero}
+          services={initialServices}
+          onSelectServiceForBooking={handleSelectServiceForBooking}
+          onAskAssistant={handleAskAssistant}
+        />
+
+        <StatsAndAboutSection
+          stats={initialContent.stats}
+          about={initialContent.about}
+        />
+
+        <ServicesSection
+          services={initialServices}
+          onSelectServiceForBooking={handleSelectServiceForBooking}
+        />
+
+        <ProcessSection process={initialContent.process} />
+
+        <TestimonialsSection testimonials={initialContent.testimonials} />
+
+        <ContactsFeedbackSection
+          contacts={initialContent.contacts}
+          services={initialServices}
+          selectedService={selectedServiceTitle}
+          onChangeService={setSelectedServiceTitle}
+          onSubmitFeedback={handleSubmitFeedback}
+        />
+      </main>
+
+      <Footer contacts={initialContent.contacts} />
+
+      <AiAssistantWidget
+        initialQa={initialQa}
+        externalPrompt={assistantQuickPrompt}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,418 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  Bot,
+  Check,
+  Database,
+  MessageSquareText,
+  Pencil,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import type { ChatMessageItem, QaEntryItem } from "@/lib/default-data";
+
+interface AiAssistantWidgetProps {
+  initialQa: QaEntryItem[];
+  externalPrompt?: { id: number; text: string } | null;
+}
+
+const QUICK_PROMPTS = [
+  "Сколько стоит компьютерная диагностика?",
+  "Какой у вас график работы и адрес?",
+  "Сколько стоит замена масла?",
+];
+
+function matchLocalQa(query: string, entries: QaEntryItem[]): QaEntryItem | null {
+  const normalizedQuery = query
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!normalizedQuery) return null;
+
+  let best: { item: QaEntryItem; score: number } | null = null;
+  const queryTokens = normalizedQuery
+    .split(" ")
+    .filter((token) => token.length >= 3);
+
+  for (const item of entries) {
+    if (!item.isActive) continue;
+    const normalizedQuestion = item.question
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (normalizedQuestion === normalizedQuery) {
+      return item;
+    }
+
+    let score = 0;
+    const keywordMatches = item.keywords.filter((kw) =>
+      normalizedQuery.includes(kw.toLowerCase())
+    ).length;
+    if (keywordMatches > 0) {
+      score += Math.min(0.65, keywordMatches * 0.32);
+    }
+
+    const questionTokens = normalizedQuestion
+      .split(" ")
+      .filter((t) => t.length >= 3);
+    if (queryTokens.length > 0 && questionTokens.length > 0) {
+      const overlap = queryTokens.filter((t) =>
+        questionTokens.some((qt) => qt.includes(t) || t.includes(qt))
+      ).length;
+      score += (overlap / Math.max(queryTokens.length, 1)) * 0.6;
+    }
+
+    if (score >= 0.55 && (!best || score > best.score)) {
+      best = { item, score };
+    }
+  }
+
+  return best?.item ?? null;
+}
+
+export function AiAssistantWidget({
+  initialQa,
+  externalPrompt,
+}: AiAssistantWidgetProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingText, setEditingText] = useState("");
+  const [messages, setMessages] = useState<ChatMessageItem[]>([
+    {
+      id: 1,
+      sessionId: "local-preview",
+      role: "assistant",
+      content:
+        "Здравствуйте! Я ИИ-консультант техцентра APEX AUTO. Подскажу цены в сумах, сроки ремонта и помогу записаться. Задайте вопрос!",
+      source: "admin_db",
+      qaEntryId: null,
+      isEdited: false,
+      createdAt: "",
+    },
+  ]);
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const lastPromptIdRef = useRef<number | null>(null);
+  const nextIdRef = useRef<number>(2);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isOpen]);
+
+  const submitQuestion = async (rawText: string) => {
+    const trimmed = rawText.trim();
+    if (!trimmed || isSending) return;
+
+    const userMsgId = nextIdRef.current++;
+    const userMessage: ChatMessageItem = {
+      id: userMsgId,
+      sessionId: "local-preview",
+      role: "user",
+      content: trimmed,
+      source: "user",
+      qaEntryId: null,
+      isEdited: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInputValue("");
+    setIsSending(true);
+
+    await new Promise((resolve) => setTimeout(resolve, 260));
+
+    const matched = matchLocalQa(trimmed, initialQa);
+    const assistantMsgId = nextIdRef.current++;
+
+    const assistantMessage: ChatMessageItem = matched
+      ? {
+          id: assistantMsgId,
+          sessionId: "local-preview",
+          role: "assistant",
+          content: matched.answer,
+          source: "admin_db",
+          qaEntryId: matched.id,
+          isEdited: false,
+          createdAt: new Date().toISOString(),
+        }
+      : {
+          id: assistantMsgId,
+          sessionId: "local-preview",
+          role: "assistant",
+          content:
+            "Спасибо за вопрос! Точная стоимость зависит от марки и года выпуска авто. На базе прайса в UZS мы подберём оптимальный вариант работ — оставьте номер +998 в форме записи или напишите модель автомобиля. (После подключения БД на Шаге 4 этот ответ сгенерирует Gemini 3.1 Flash-Lite и сохранит в базу Q&A.)",
+          source: "ai",
+          qaEntryId: null,
+          isEdited: false,
+          createdAt: new Date().toISOString(),
+        };
+
+    setMessages((prev) => [...prev, assistantMessage]);
+    setIsSending(false);
+  };
+
+  useEffect(() => {
+    if (!externalPrompt || externalPrompt.id === lastPromptIdRef.current) {
+      return;
+    }
+    lastPromptIdRef.current = externalPrompt.id;
+    const timer = setTimeout(() => {
+      setIsOpen(true);
+      void submitQuestion(externalPrompt.text);
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalPrompt]);
+
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void submitQuestion(inputValue);
+  };
+
+  const startEdit = (msg: ChatMessageItem) => {
+    setEditingId(msg.id);
+    setEditingText(msg.content);
+  };
+
+  const saveEdit = (id: number) => {
+    const trimmed = editingText.trim();
+    if (!trimmed) return;
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === id ? { ...m, content: trimmed, isEdited: true } : m
+      )
+    );
+    setEditingId(null);
+    setEditingText("");
+  };
+
+  const deleteMessage = (id: number) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setEditingText("");
+    }
+  };
+
+  return (
+    <div className="fixed right-5 bottom-5 z-50 flex flex-col items-end">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.section
+            aria-label="ИИ-ассистент автосервиса"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-3 flex h-[520px] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
+          >
+            <header className="flex items-center justify-between border-b border-[var(--border-dark)] bg-[var(--surface-dark)] px-4 py-3.5 text-[var(--ink-on-dark)]">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--surface)]">
+                  <Bot className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold leading-none">
+                    Ассистент APEX AUTO
+                  </h2>
+                  <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--ink-on-dark-muted)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+                    Онлайн · База знаний + Gemini
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Свернуть чат ассистента"
+                onClick={() => setIsOpen(false)}
+                className="rounded-md p-1.5 text-[var(--ink-on-dark-muted)] transition-colors hover:bg-[var(--surface-dark-elevated)] hover:text-[var(--ink-on-dark)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </header>
+
+            <div className="border-b border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                {QUICK_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => void submitQuestion(prompt)}
+                    className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[var(--bg)] p-3.5">
+              {messages.map((msg) => {
+                const isUser = msg.role === "user";
+                const isEditing = editingId === msg.id;
+
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${
+                      isUser ? "items-end" : "items-start"
+                    }`}
+                  >
+                    <div
+                      className={`group max-w-[88%] rounded-xl border px-3.5 py-2.5 text-sm ${
+                        isUser
+                          ? "border-[var(--surface-dark)] bg-[var(--surface-dark)] text-[var(--ink-on-dark)]"
+                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
+                      }`}
+                    >
+                      {!isUser && (
+                        <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
+                          {msg.source === "admin_db" ? (
+                            <span className="inline-flex items-center gap-1 rounded bg-[var(--success-soft)] px-1.5 py-0.5 text-[var(--success)]">
+                              <Database className="h-2.5 w-2.5" />
+                              База админки
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--accent)]">
+                              <Sparkles className="h-2.5 w-2.5" />
+                              ИИ-ассистент
+                            </span>
+                          )}
+                          {msg.isEdited && (
+                            <span className="text-[var(--ink-muted)]">
+                              (изменено)
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {isEditing ? (
+                        <div className="space-y-2">
+                          <textarea
+                            rows={3}
+                            aria-label="Редактировать текст сообщения"
+                            value={editingText}
+                            onChange={(e) => setEditingText(e.target.value)}
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] p-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                          />
+                          <div className="flex justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-medium text-[var(--ink)]"
+                            >
+                              Отмена
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => saveEdit(msg.id)}
+                              className="inline-flex items-center gap-1 rounded bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--surface)]"
+                            >
+                              <Check className="h-3 w-3" />
+                              Сохранить
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="whitespace-pre-wrap leading-relaxed">
+                          {msg.content}
+                        </p>
+                      )}
+
+                      {!isEditing && (
+                        <div
+                          className={`mt-1.5 flex items-center justify-end gap-2 text-[11px] ${
+                            isUser
+                              ? "text-[var(--ink-on-dark-muted)]"
+                              : "text-[var(--ink-muted)]"
+                          }`}
+                        >
+                          {isUser && msg.isEdited && <span>(изменено)</span>}
+                          <button
+                            type="button"
+                            title="Редактировать сообщение"
+                            aria-label="Редактировать сообщение"
+                            onClick={() => startEdit(msg)}
+                            className="rounded p-0.5 transition-colors hover:text-[var(--accent)]"
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Удалить сообщение"
+                            aria-label="Удалить сообщение"
+                            onClick={() => deleteMessage(msg.id)}
+                            className="rounded p-0.5 transition-colors hover:text-[var(--danger)]"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {isSending && (
+                <div className="flex items-start">
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs text-[var(--ink-muted)]">
+                    Ассистент печатает ответ...
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            <form
+              onSubmit={handleFormSubmit}
+              className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)] p-3"
+            >
+              <input
+                type="text"
+                aria-label="Вопрос ИИ-ассистенту"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Задайте вопрос по ремонту или ценам..."
+                className="flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] outline-none transition-colors focus:border-[var(--accent)] sm:text-sm"
+              />
+              <button
+                type="submit"
+                disabled={isSending || !inputValue.trim()}
+                aria-label="Отправить вопрос"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--surface)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        type="button"
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.98 }}
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? "Закрыть ИИ-ассистента" : "Открыть ИИ-ассистента"}
+        className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-dark)] bg-[var(--surface-dark)] px-4 py-3 text-sm font-semibold text-[var(--ink-on-dark)] transition-colors hover:bg-[var(--accent)]"
+      >
+        <MessageSquareText className="h-4 w-4 text-[var(--accent)] group-hover:text-current" />
+        <span>ИИ-ассистент</span>
+        <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+      </motion.button>
+    </div>
+  );
+}
