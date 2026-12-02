@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { useTelegramMiniApp } from "@/components/TelegramMiniAppProvider";
 import type { ContactsContent } from "@/db/schema";
 import type { ServiceItem } from "@/lib/default-data";
 import { formatUzPhone, formatUzs, isValidUzPhone } from "@/lib/format";
@@ -12,6 +13,10 @@ export interface FeedbackSubmitPayload {
   carModel: string;
   serviceTitle: string;
   message: string;
+  source: "web" | "telegram_mini_app";
+  initData?: string;
+  telegramUserId?: string;
+  telegramUsername?: string;
 }
 
 interface ContactsFeedbackSectionProps {
@@ -29,8 +34,15 @@ export function ContactsFeedbackSection({
   onChangeService,
   onSubmitFeedback,
 }: ContactsFeedbackSectionProps) {
+  const { isTelegram, initData, user } = useTelegramMiniApp();
   const activeServices = services.filter((s) => s.isActive);
-  const [name, setName] = useState("");
+  const telegramDefaultName = [user?.first_name, user?.last_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  const [nameInput, setNameInput] = useState<string | null>(null);
+  const name = nameInput ?? telegramDefaultName;
   const [phone, setPhone] = useState("+998 ");
   const [carModel, setCarModel] = useState("");
   const serviceTitle = selectedService || activeServices[0]?.title || "";
@@ -66,6 +78,10 @@ export function ContactsFeedbackSection({
         carModel: carModel.trim(),
         serviceTitle: serviceTitle.trim(),
         message: message.trim(),
+        source: isTelegram ? "telegram_mini_app" : "web",
+        initData: isTelegram && initData ? initData : undefined,
+        telegramUserId: user?.id ? String(user.id) : undefined,
+        telegramUsername: user?.username,
       };
 
       if (onSubmitFeedback) {
@@ -73,7 +89,7 @@ export function ContactsFeedbackSection({
       }
 
       setSubmitted(true);
-      setName("");
+      setNameInput("");
       setPhone("+998 ");
       setCarModel("");
       setMessage("");
@@ -159,9 +175,20 @@ export function ContactsFeedbackSection({
 
         <div className="lg:col-span-7">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
-            <h3 className="text-xl font-bold text-[var(--ink)]">
-              Форма обратной связи и записи на сервис
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xl font-bold text-[var(--ink)]">
+                Форма обратной связи и записи на сервис
+              </h3>
+              {isTelegram && (
+                <span
+                  data-testid="telegram-mini-app-badge"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-soft)] px-3 py-1 text-xs font-semibold text-[var(--success)]"
+                >
+                  <Send className="h-3 w-3" />
+                  Telegram Mini App
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-sm text-[var(--ink-muted)]">
               Оставьте номер в формате +998 — перезвоним в течение 10 минут.
             </p>
@@ -201,7 +228,7 @@ export function ContactsFeedbackSection({
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => setNameInput(e.target.value)}
                     placeholder="Например: Сардор"
                     className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition-colors focus:border-[var(--accent)]"
                   />

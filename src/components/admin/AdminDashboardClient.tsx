@@ -476,6 +476,21 @@ export function AdminDashboardClient() {
                     prev.map((f) => (f.id === id ? data.request : f))
                   );
                 }}
+                onResendTelegram={async (id) => {
+                  const res = await fetch(`/api/feedback/${id}/resend`, {
+                    method: "POST",
+                  });
+                  const data = await res.json();
+                  if (!res.ok) {
+                    setActionError(
+                      data.error || "Не удалось повторно отправить в Telegram"
+                    );
+                    return;
+                  }
+                  setFeedback((prev) =>
+                    prev.map((f) => (f.id === id ? data.request : f))
+                  );
+                }}
                 onDeleteRequest={async (id) => {
                   const res = await fetch(`/api/feedback/${id}`, {
                     method: "DELETE",

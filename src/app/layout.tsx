@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Manrope } from "next/font/google";
+import Script from "next/script";
+import { TelegramMiniAppProvider } from "@/components/TelegramMiniAppProvider";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -26,8 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ru"
       className={`${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)]">
-        {children}
+      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] pt-[var(--tg-safe-top,0px)] pb-[var(--tg-safe-bottom,0px)]">
+        <Script
+          src="https://telegram.org/js/telegram-web-app.js"
+          strategy="afterInteractive"
+        />
+        <TelegramMiniAppProvider>{children}</TelegramMiniAppProvider>
       </body>
     </html>
   );

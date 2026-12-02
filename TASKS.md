@@ -46,13 +46,13 @@
 - [x] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
 
 ## Шаг 5 — Telegram Mini App и отправка заявок обратной связи в Telegram-бота
-- [ ] Подключить Telegram WebApp SDK (`https://telegram.org/js/telegram-web-app.js`) и реализовать `TelegramMiniAppProvider` (`ready()`, `expand()`, тема/safe-area, автоопределение запуска внутри Telegram, предзаполнение данных пользователя).
-- [ ] Реализовать `src/lib/telegram.ts`:
-  - [ ] Валидация Telegram `initData` (HMAC-SHA256).
-  - [ ] Отправка всех заявок обратной связи (и с сайта, и из Telegram Mini App) в одного и того же Telegram-бота (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`) с сохранением статуса доставки `telegramSent` в БД и отображением в `/admin`.
-- [ ] Добавить в админ-панель отображение источника заявки (`Сайт` / `Telegram Mini App`), статус отправки в Telegram и кнопку повторной отправки при ошибке.
-- [ ] Подготовить пошаговую инструкцию подключения бота через `@BotFather` (токен + Web App Menu Button).
-- [ ] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
+- [x] Подключить Telegram WebApp SDK (`https://telegram.org/js/telegram-web-app.js`) и реализовать `TelegramMiniAppProvider` (`ready()`, `expand()`, тема/safe-area, автоопределение запуска внутри Telegram, предзаполнение данных пользователя).
+- [x] Реализовать `src/lib/telegram.ts`:
+  - [x] Валидация Telegram `initData` (HMAC-SHA256).
+  - [x] Отправка всех заявок обратной связи (и с сайта, и из Telegram Mini App) в одного и того же Telegram-бота (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`) с сохранением статуса доставки `telegramSent` в БД и отображением в `/admin`.
+- [x] Добавить в админ-панель отображение источника заявки (`Сайт` / `Telegram Mini App`), статус отправки в Telegram и кнопку повторной отправки при ошибке.
+- [x] Подготовить пошаговую инструкцию подключения бота через `@BotFather` (токен + Web App Menu Button).
+- [x] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
 
 ## Шаг 6 — Финальное E2E-тестирование (Playwright), аудит `unslop`, линтеры и сборка
 - [ ] Настроить `playwright.config.ts` и написать E2E-тесты (`tests/e2e/autoservice.spec.ts`):

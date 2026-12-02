@@ -56,8 +56,11 @@ export interface FeedbackRequestItem {
   serviceTitle: string;
   message: string;
   source: "web" | "telegram_mini_app";
+  telegramUserId?: string | null;
+  telegramUsername?: string | null;
   status: "new" | "in_progress" | "done";
   telegramSent: boolean;
+  telegramError?: string | null;
   createdAt: string;
 }
 
