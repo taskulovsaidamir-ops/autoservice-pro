@@ -49,9 +49,19 @@ export function LandingClient({
   };
 
   const handleSubmitFeedback = async (payload: FeedbackSubmitPayload) => {
-    // На Шаге 3 (визуальный этап) имитируем отправку при отсутствии API; на Шаге 4–5 подключим POST /api/feedback
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    void payload;
+    const response = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...payload,
+        source: "web",
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось отправить заявку");
+    }
   };
 
   return (

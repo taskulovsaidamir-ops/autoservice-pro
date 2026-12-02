@@ -18,18 +18,31 @@ export function normalizeTextForSeed(input: string): string {
     .trim();
 }
 
-export async function runSeed() {
+export async function runSeed(options: { refresh?: boolean } = {}) {
   const db = getDb();
+  const refresh = Boolean(options.refresh);
 
-  // 1. Seed site_content idempotently by sectionKey
   for (const [sectionKey, data] of Object.entries(DEFAULT_SITE_CONTENT)) {
-    await db
-      .insert(siteContent)
-      .values({ sectionKey, data })
-      .onConflictDoNothing({ target: siteContent.sectionKey });
+    if (refresh) {
+      await db
+        .insert(siteContent)
+        .values({ sectionKey, data })
+        .onConflictDoUpdate({
+          target: siteContent.sectionKey,
+          set: { data, updatedAt: new Date() },
+        });
+    } else {
+      await db
+        .insert(siteContent)
+        .values({ sectionKey, data })
+        .onConflictDoNothing({ target: siteContent.sectionKey });
+    }
   }
 
-  // 2. Seed services only if empty
+  if (refresh) {
+    await db.delete(services);
+  }
+
   const [{ value: existingServicesCount }] = await db
     .select({ value: count() })
     .from(services);
@@ -43,7 +56,10 @@ export async function runSeed() {
     );
   }
 
-  // 3. Seed qa_entries only if empty
+  if (refresh) {
+    await db.delete(qaEntries);
+  }
+
   const [{ value: existingQaCount }] = await db
     .select({ value: count() })
     .from(qaEntries);
@@ -76,6 +92,7 @@ export async function runSeed() {
     siteContent: finalSiteCount,
     services: finalServicesCount,
     qaEntries: finalQaCount,
+    refreshed: refresh,
   };
 }
 
@@ -85,7 +102,8 @@ const isDirectRun =
   (process.argv[1].endsWith("seed.ts") || process.argv[1].endsWith("seed.js"));
 
 if (isDirectRun) {
-  runSeed()
+  const refresh = process.argv.includes("--refresh");
+  runSeed({ refresh })
     .then((counts) => {
       console.log("Seed completed:", counts);
       process.exit(0);

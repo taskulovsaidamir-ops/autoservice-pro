@@ -37,13 +37,13 @@
 - [x] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
 
 ## Шаг 4 — База данных через Neon CLI + Backend API + ИИ (Gemini 3.1 Flash-Lite / Groq)
-- [ ] Добавить таблицу `feedback_requests` в `src/db/schema.ts`, обновить `src/db/seed-data.ts` (цены в **UZS**, телефоны **`+998`**, адрес Ташкент, Q&A про цены в сумах).
-- [ ] Применить изменения в Neon через **Neon CLI** (`neon.cmd` + `npx.cmd drizzle-kit push --force`) и перезапустить/обновить сид в Neon.
-- [ ] Реализовать поиск по базе админки `src/lib/qa-matcher.ts` и интеграцию ИИ `src/lib/ai.ts` (`gemini-3.1-flash-lite` + Groq fallback).
-- [ ] Реализовать API чата `GET/POST /api/chat` (сначала БД админки -> иначе ИИ + автозапись пары вопрос-ответ в `qa_entries`) и `PATCH/DELETE /api/messages/[id]`.
-- [ ] Реализовать авторизацию админа (`src/lib/auth.ts`, `/api/admin/login`, `/api/admin/logout`, `/api/admin/session`) и CRUD API (`site-content`, `services`, `qa`, `admin/messages`, `feedback`).
-- [ ] Связать весь UI (главная страница, виджет ИИ-ассистента, форма обратной связи, `/admin`) с реальными данными и API Neon.
-- [ ] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
+- [x] Добавить таблицу `feedback_requests` в `src/db/schema.ts`, обновить `src/db/seed-data.ts` (цены в **UZS**, телефоны **`+998`**, адрес Ташкент, Q&A про цены в сумах).
+- [x] Применить изменения в Neon через **Neon CLI** (`neon.cmd` + `npx.cmd drizzle-kit push --force`) и перезапустить/обновить сид в Neon.
+- [x] Реализовать поиск по базе админки `src/lib/qa-matcher.ts` и интеграцию ИИ `src/lib/ai.ts` (`gemini-3.1-flash-lite` + Groq fallback).
+- [x] Реализовать API чата `GET/POST /api/chat` (сначала БД админки -> иначе ИИ + автозапись пары вопрос-ответ в `qa_entries`) и `PATCH/DELETE /api/messages/[id]`.
+- [x] Реализовать авторизацию админа (`src/lib/auth.ts`, `/api/admin/login`, `/api/admin/logout`, `/api/admin/session`) и CRUD API (`site-content`, `services`, `qa`, `admin/messages`, `feedback`).
+- [x] Связать весь UI (главная страница, виджет ИИ-ассистента, форма обратной связи, `/admin`) с реальными данными и API Neon.
+- [x] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
 
 ## Шаг 5 — Telegram Mini App и отправка заявок обратной связи в Telegram-бота
 - [ ] Подключить Telegram WebApp SDK (`https://telegram.org/js/telegram-web-app.js`) и реализовать `TelegramMiniAppProvider` (`ready()`, `expand()`, тема/safe-area, автоопределение запуска внутри Telegram, предзаполнение данных пользователя).

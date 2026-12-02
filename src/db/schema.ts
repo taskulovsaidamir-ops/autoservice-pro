@@ -143,8 +143,32 @@ export const chatMessages = pgTable("chat_messages", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const feedbackRequests = pgTable("feedback_requests", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  carModel: text("car_model").default("").notNull(),
+  serviceTitle: text("service_title").default("").notNull(),
+  message: text("message").notNull(),
+  source: text("source")
+    .$type<"web" | "telegram_mini_app">()
+    .default("web")
+    .notNull(),
+  telegramUserId: text("telegram_user_id"),
+  telegramUsername: text("telegram_username"),
+  status: text("status")
+    .$type<"new" | "in_progress" | "done">()
+    .default("new")
+    .notNull(),
+  telegramSent: boolean("telegram_sent").default(false).notNull(),
+  telegramError: text("telegram_error"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export type SiteContentRow = typeof siteContent.$inferSelect;
 export type ServiceRow = typeof services.$inferSelect;
 export type QaEntryRow = typeof qaEntries.$inferSelect;
 export type ChatSessionRow = typeof chatSessions.$inferSelect;
 export type ChatMessageRow = typeof chatMessages.$inferSelect;
+export type FeedbackRequestRow = typeof feedbackRequests.$inferSelect;

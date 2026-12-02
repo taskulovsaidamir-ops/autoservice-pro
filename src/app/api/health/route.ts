@@ -1,6 +1,12 @@
 import { count, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb, qaEntries, services, siteContent } from "@/db";
+import {
+  feedbackRequests,
+  getDb,
+  qaEntries,
+  services,
+  siteContent,
+} from "@/db";
 
 export async function GET() {
   try {
@@ -16,6 +22,9 @@ export async function GET() {
     const [{ value: qaEntriesCount }] = await db
       .select({ value: count() })
       .from(qaEntries);
+    const [{ value: feedbackCount }] = await db
+      .select({ value: count() })
+      .from(feedbackRequests);
 
     return NextResponse.json({
       status: "ok",
@@ -24,6 +33,7 @@ export async function GET() {
         siteContent: siteContentCount,
         services: servicesCount,
         qaEntries: qaEntriesCount,
+        feedbackRequests: feedbackCount,
       },
       timestamp: new Date().toISOString(),
     });
