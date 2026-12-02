@@ -22,7 +22,7 @@
 6. Особенности Windows PowerShell: всегда использовать `npm.cmd`, `npx.cmd`, `neon.cmd`.
 
 ## Внешние подключения
-- GitHub: `https://github.com/xasanboevabarno-source/autoservice-pro.git`
+- GitHub: `https://github.com/taskulovsaidamir-ops/autoservice-pro.git`
 - Neon Project: `still-night-12291663` (org `org-divine-base-73965764`, branch `production`)
 - `.env.local`: настроены `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`.
 - Для Шага 5 понадобятся `TELEGRAM_BOT_TOKEN` и `TELEGRAM_ADMIN_CHAT_ID`.
