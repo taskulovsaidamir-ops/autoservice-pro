@@ -17,11 +17,11 @@
 - [x] Привязать удалённый репозиторий GitHub и выполнить `git push` Шага 1.
 
 ## Шаг 2 — База данных Neon + Drizzle ORM и начальный сид
-- [ ] Настроить `src/db/index.ts` (подключение `@neondatabase/serverless` + `drizzle-orm/neon-http`) и `drizzle.config.ts`.
-- [ ] Описать схему таблиц `site_content`, `services`, `qa_entries`, `chat_sessions`, `chat_messages` в `src/db/schema.ts`.
-- [ ] Написать идемпотентный скрипт/модуль сидирования (`src/db/seed.ts`) с реалистичным контентом автосервиса и стартовой базой вопросов-ответов.
-- [ ] Применить схему в Neon (`npx.cmd drizzle-kit push`) и запустить сид.
-- [ ] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
+- [x] Настроить `src/db/index.ts` (подключение `@neondatabase/serverless` + `drizzle-orm/neon-http`) и `drizzle.config.ts`.
+- [x] Описать схему таблиц `site_content`, `services`, `qa_entries`, `chat_sessions`, `chat_messages` в `src/db/schema.ts`.
+- [x] Написать идемпотентный скрипт/модуль сидирования (`src/db/seed.ts`) с реалистичным контентом автосервиса и стартовой базой вопросов-ответов.
+- [x] Применить схему в Neon (`npx.cmd drizzle-kit push`) и запустить сид.
+- [x] Проверить `lint`, `tsc`, `build` -> `git commit` & `git push`.
 
 ## Шаг 3 — Backend API, поиск по БД админки, интеграция Gemini 3.1 Flash-Lite / Groq и авторизация
 - [ ] Реализовать сервис нормализации текста и поиска по `qa_entries` (`src/lib/qa-matcher.ts`).
