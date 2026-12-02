@@ -14,7 +14,7 @@
 - [x] Подключить локальные скиллы в `.agents/skills/`: `design-taste-frontend` (`tasteskill.dev`) и `unslop`.
 - [x] Создать `PRD.md`, `SPEC.md`, `TASKS.md`, `SESSION_NOTES.md`, `.env.example`.
 - [x] Проверить `lint`, `tsc`, `build` и сделать первый локальный коммит.
-- [ ] Привязать удалённый репозиторий GitHub и выполнить `git push` Шага 1.
+- [x] Привязать удалённый репозиторий GitHub и выполнить `git push` Шага 1.
 
 ## Шаг 2 — База данных Neon + Drizzle ORM и начальный сид
 - [ ] Настроить `src/db/index.ts` (подключение `@neondatabase/serverless` + `drizzle-orm/neon-http`) и `drizzle.config.ts`.

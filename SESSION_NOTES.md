@@ -14,8 +14,8 @@
 3. Все сообщения чата хранятся в `chat_messages` и поддерживают редактирование и удаление как из виджета ассистента, так и из админ-панели.
 4. Публичный контент лендинга и каталог услуг редактируются из `/admin` через таблицы `site_content` и `services`.
 
-## Внешние подключения (ожидаются от пользователя после Шага 1)
-- GitHub Repository URL (для `git remote add origin` и `git push`).
-- Neon `DATABASE_URL`.
-- `GEMINI_API_KEY` (и/или `GROQ_API_KEY`).
-- `ADMIN_PASSWORD` и `ADMIN_SESSION_SECRET` в `.env.local`.
+## Внешние подключения
+- GitHub Repository URL: `https://github.com/taskulovsaidamir-ops/autoservice-pro.git` (подключён).
+- `GEMINI_API_KEY`: записан в `.env.local` (не коммитится в Git).
+- `ADMIN_PASSWORD` / `ADMIN_SESSION_SECRET`: настроены в `.env.local`.
+- Ожидается от пользователя для Шага 2: Neon `DATABASE_URL` (и при желании `GROQ_API_KEY`).
