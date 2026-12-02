@@ -3,19 +3,25 @@
 Файл используется для фиксации всех критических решений, состояния задач и прогресса перед выполнением команды `/compact` (при приближении контекста к 200k токенов).
 
 ## Текущий статус
-- **Этап**: Шаг 2 завершён (Neon PostgreSQL + Drizzle ORM + сид + `/api/health`). Готовы к Шагу 3.
+- **Этап**: Шаг 2 завершён, план в `TASKS.md` обновлён. Готовы к **Шагу 3 — Визуальная часть**.
 - **Папка проекта**: `d:\Saidamir\autoservice-pro`
-- **Стек**: Next.js (App Router, TS, Tailwind), Motion, GSAP, Neon PostgreSQL + Drizzle ORM, Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`) / Groq (`llama-3.3-70b-versatile`), Playwright.
-- **Особенности окружения Windows**: в PowerShell использовать `npm.cmd`, `npx.cmd` и `neon.cmd` вместо `npm`, `npx` и `neon`.
+- **Локализация**: Узбекистан — цены в **узбекских сумах (`сум` / `UZS`)**, телефоны в формате **`+998 (XX) XXX-XX-XX`**.
+- **Порядок дальнейших шагов**:
+  - Шаг 3: Визуальная часть (лендинг + виджет ИИ-ассистента + UI админ-панели) с опорой на `.agents/skills/design-taste-frontend` и `.agents/skills/unslop`.
+  - Шаг 4: Работа с БД через Neon CLI + обновление схемы (`feedback_requests`, UZS, `+998`) + Backend API + Gemini 3.1 Flash-Lite / Groq.
+  - Шаг 5: Telegram Mini App + отправка заявок обратной связи в того же Telegram-бота и отображение в админке.
+  - Шаг 6: Финальные E2E тесты Playwright, линтеры, сборка.
 
 ## Принятые архитектурные решения
-1. Локальные скиллы размещаются в `.agents/skills/design-taste-frontend` и `.agents/skills/unslop`.
+1. Локальные скиллы: `.agents/skills/design-taste-frontend` и `.agents/skills/unslop`.
 2. Приоритет ответа ассистента: сначала поиск в `qa_entries` (БД админки), при отсутствии релевантного ответа — запрос в LLM (`gemini-3.1-flash-lite` или Groq) с автоматическим сохранением пары `(question, answer, source='ai')` в `qa_entries`.
-3. Все сообщения чата хранятся в `chat_messages` и поддерживают редактирование и удаление как из виджета ассистента, так и из админ-панели.
-4. Публичный контент лендинга и каталог услуг редактируются из `/admin` через таблицы `site_content` и `services`.
-5. Для Neon используется `DATABASE_URL` (pooled) в рантайме через `@neondatabase/serverless` + `drizzle-orm/neon-http` и `DATABASE_URL_UNPOOLED` в `drizzle.config.ts` для миграций.
+3. Сообщения чата поддерживают редактирование и удаление как из виджета, так и из админ-панели.
+4. Заявки обратной связи (с сайта и из Telegram Mini App) сохраняются в `feedback_requests`, видны в `/admin` и отправляются в того же Telegram-бота.
+5. Все операции с БД Neon выполняются через **Neon CLI** (`neon.cmd`) и Drizzle.
+6. Особенности Windows PowerShell: всегда использовать `npm.cmd`, `npx.cmd`, `neon.cmd`.
 
 ## Внешние подключения
-- GitHub Repository URL: `https://github.com/xasanboevabarno-source/autoservice-pro.git` (подключён и синхронизирован).
-- Neon Project: `still-night-12291663` (org `org-divine-base-73965764`, branch `production`), подключён через `neon.ts` и `.neon`; переменные выгружены в `.env.local`; таблицы созданы и заполнены (`site_content`: 6, `services`: 9, `qa_entries`: 7).
-- `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`: настроены в `.env.local` (не коммитится в Git).
+- GitHub: `https://github.com/xasanboevabarno-source/autoservice-pro.git`
+- Neon Project: `still-night-12291663` (org `org-divine-base-73965764`, branch `production`)
+- `.env.local`: настроены `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`.
+- Для Шага 5 понадобятся `TELEGRAM_BOT_TOKEN` и `TELEGRAM_ADMIN_CHAT_ID`.
