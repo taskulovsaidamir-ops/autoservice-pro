@@ -21,6 +21,7 @@ export function HeroSection({
   onAskAssistant,
 }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const activeServices = services.filter((s) => s.isActive);
   const [selectedServiceId, setSelectedServiceId] = useState<number>(
     activeServices[0]?.id ?? 1
@@ -32,7 +33,10 @@ export function HeroSection({
   useEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      videoRef.current?.pause();
+      return;
+    }
 
     const ctx = gsap.context(() => {
       gsap.from("[data-hero-enter]", {
@@ -51,9 +55,29 @@ export function HeroSection({
   return (
     <section
       ref={sectionRef}
-      className="relative border-b border-[var(--border)] bg-[var(--bg)] py-14 sm:py-20 lg:py-24"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--bg)] py-14 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        poster="/hero-bg-poster.jpg"
+        aria-hidden="true"
+        data-testid="hero-bg-video"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+      >
+        <source src="/hero-bg.mp4" type="video/mp4" />
+      </video>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg)]/85 via-[var(--bg)]/65 to-[var(--bg)]/55"
+      />
+
+      <div className="relative z-10 mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         <div className="lg:col-span-7">
           <div
             data-hero-enter

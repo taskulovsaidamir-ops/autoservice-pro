@@ -13,8 +13,9 @@
   - Шаг 6: Финальные E2E тесты Playwright, линтеры, сборка.
 
 ## Принятые архитектурные решения
-1. Локальные скиллы: `.agents/skills/design-taste-frontend` и `.agents/skills/unslop`.
-2. Приоритет ответа ассистента: сначала поиск в `qa_entries` (БД админки), при отсутствии релевантного ответа — запрос в LLM (`gemini-3.1-flash-lite` или Groq) с автоматическим сохранением пары `(question, answer, source='ai')` в `qa_entries`.
+1. Локальные скиллы: `.agents/skills/design-taste-frontend`, `unslop`, `remotion`, `remotion-render`, `hyperframes`, `motion-doctrine`, `seam-craft`.
+2. Фоновое видео Hero: бесшовная 8-секундная композиция `src/remotion/HeroBgComposition.tsx`, отрендерена через Remotion и оптимизирована через `ffmpeg-static` в `public/hero-bg.mp4` (728 КБ, 1280×720, 30 fps) + постер `public/hero-bg-poster.jpg`.
+3. Приоритет ответа ассистента: сначала поиск в `qa_entries` (БД админки), при отсутствии релевантного ответа — запрос в LLM (`gemini-3.1-flash-lite` или Groq) с автоматическим сохранением пары `(question, answer, source='ai')` в `qa_entries`.
 3. Сообщения чата поддерживают редактирование и удаление как из виджета, так и из админ-панели.
 4. Заявки обратной связи (с сайта и из Telegram Mini App) сохраняются в `feedback_requests`, видны в `/admin` и отправляются в того же Telegram-бота.
 5. Все операции с БД Neon выполняются через **Neon CLI** (`neon.cmd`) и Drizzle.

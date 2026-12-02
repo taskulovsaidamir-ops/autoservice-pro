@@ -16,6 +16,20 @@ test.describe("APEX AUTO — E2E сценарии", () => {
       page.getByRole("heading", { level: 1 })
     ).toBeVisible();
 
+    const heroVideo = page.getByTestId("hero-bg-video");
+    await expect(heroVideo).toBeVisible();
+    await expect(heroVideo.locator("source")).toHaveAttribute(
+      "src",
+      "/hero-bg.mp4"
+    );
+
+    const videoRes = await page.request.get("/hero-bg.mp4");
+    expect(videoRes.status()).toBe(200);
+    expect(videoRes.headers()["content-type"]).toContain("video/mp4");
+
+    const posterRes = await page.request.get("/hero-bg-poster.jpg");
+    expect(posterRes.status()).toBe(200);
+
     await expect(page.getByText("+998 (71) 200-48-30").first()).toBeVisible();
     await expect(page.getByText(/сум/).first()).toBeVisible();
 
