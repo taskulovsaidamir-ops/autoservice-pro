@@ -23,6 +23,6 @@
 
 ## Внешние подключения
 - GitHub: `https://github.com/taskulovsaidamir-ops/autoservice-pro.git`
-- Neon Project: `still-night-12291663` (org `org-divine-base-73965764`, branch `production`)
+- Neon Project: `shy-hall-94137803` (name `"222"`, org `org-divine-base-73965764`, branch `production`, region `aws-eu-central-1`)
 - `.env.local`: настроены `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`.
 - Для Шага 5 понадобятся `TELEGRAM_BOT_TOKEN` и `TELEGRAM_ADMIN_CHAT_ID`.
