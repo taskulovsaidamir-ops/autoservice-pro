@@ -29,17 +29,21 @@ interface LandingClientProps {
   initialContent: SiteContentBundle;
   initialServices: ServiceItem[];
   initialQa: QaEntryItem[];
+  initialPromo?: WonPromo | null;
 }
 
 export function LandingClient({
   initialContent,
   initialServices,
   initialQa,
+  initialPromo = null,
 }: LandingClientProps) {
   const [selectedServiceTitle, setSelectedServiceTitle] = useState(
     initialServices[0]?.title ?? ""
   );
-  const [appliedPromo, setAppliedPromo] = useState<WonPromo | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<WonPromo | null>(
+    initialPromo
+  );
   const [assistantQuickPrompt, setAssistantQuickPrompt] = useState<{
     id: number;
     text: string;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Phone, ShieldCheck, X } from "lucide-react";
+import { Gamepad2, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 
 interface HeaderProps {
@@ -12,7 +12,6 @@ interface HeaderProps {
 
 const NAV_LINKS = [
   { href: "#services", label: "Услуги" },
-  { href: "#game", label: "Игра -15%" },
   { href: "#about", label: "О техцентре" },
   { href: "#process", label: "Этапы" },
   { href: "#testimonials", label: "Отзывы" },
@@ -75,7 +74,7 @@ export function Header({ brandName, phone }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-4 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <a
             href={`tel:${phone.replace(/[^\d+]/g, "")}`}
             className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] xl:inline-flex"
@@ -83,6 +82,20 @@ export function Header({ brandName, phone }: HeaderProps) {
             <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
             <span>{phone}</span>
           </a>
+
+          <motion.div whileHover={{ y: -1, scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+            <Link
+              href="/game"
+              data-testid="header-game-button"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[var(--accent)] px-3.5 py-1.5 font-mono text-xs font-bold tracking-wider text-[#ffffff] shadow-[0_0_18px_rgba(232,93,42,0.35)] transition-colors duration-200 hover:bg-[var(--accent-strong)]"
+            >
+              <Gamepad2 className="h-3.5 w-3.5 shrink-0" />
+              <span>ИГРА</span>
+              <span className="rounded bg-[#000000]/25 px-1.5 py-0.5 text-[10px] font-bold">
+                -15%
+              </span>
+            </Link>
+          </motion.div>
 
           <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}>
             <Link
@@ -95,14 +108,24 @@ export function Header({ brandName, phone }: HeaderProps) {
           </motion.div>
         </div>
 
-        <button
-          type="button"
-          aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <Link
+            href="/game"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[var(--accent)] px-3 font-mono text-xs font-bold tracking-wider text-[#ffffff] shadow-[0_0_14px_rgba(232,93,42,0.3)]"
+          >
+            <Gamepad2 className="h-4 w-4 shrink-0" />
+            <span>ИГРА -15%</span>
+          </Link>
+
+          <button
+            type="button"
+            aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <motion.div

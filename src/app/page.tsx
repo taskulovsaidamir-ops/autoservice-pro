@@ -8,20 +8,45 @@ import {
 } from "@/lib/default-data";
 import { loadPublicSiteData } from "@/lib/site-data";
 
-async function DynamicLanding() {
+interface HomePageProps {
+  searchParams?: Promise<{
+    promo?: string;
+    discount?: string;
+  }>;
+}
+
+async function DynamicLanding({
+  searchParams,
+}: {
+  searchParams?: Promise<{ promo?: string; discount?: string }>;
+}) {
   await connection();
-  const data = await loadPublicSiteData();
+  const [data, resolvedParams] = await Promise.all([
+    loadPublicSiteData(),
+    searchParams ?? Promise.resolve(undefined),
+  ]);
+
+  const promoCode = resolvedParams?.promo?.trim();
+  const parsedDiscount = Number(resolvedParams?.discount);
+  const initialPromo =
+    promoCode &&
+    Number.isFinite(parsedDiscount) &&
+    parsedDiscount > 0 &&
+    parsedDiscount <= 15
+      ? { code: promoCode, percent: Math.round(parsedDiscount) }
+      : null;
 
   return (
     <LandingClient
       initialContent={data.content}
       initialServices={data.services}
       initialQa={data.qa}
+      initialPromo={initialPromo}
     />
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <Suspense
       fallback={
@@ -32,7 +57,7 @@ export default function HomePage() {
         />
       }
     >
-      <DynamicLanding />
+      <DynamicLanding searchParams={searchParams} />
     </Suspense>
   );
 }

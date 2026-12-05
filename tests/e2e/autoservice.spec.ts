@@ -45,8 +45,15 @@ test.describe("APEX AUTO — E2E сценарии", () => {
       page.getByRole("heading", { name: /Компьютерная диагностика/i })
     ).toBeVisible();
 
-    // Проверка мини-игры Perfect Shift
-    const gameSection = page.getByTestId("perfect-shift-game");
+    // Переход в мини-игру по отдельной кнопке в шапке
+    const headerGameBtn = page.getByTestId("header-game-button");
+    await expect(headerGameBtn).toBeVisible();
+    await headerGameBtn.click();
+    await expect(page).toHaveURL(/\/game$/);
+
+    // Проверка мини-игры Perfect Shift на странице /game
+    await expect(page.getByRole("link", { name: "На главную" })).toBeVisible();
+    const gameSection = page.getByRole("main").getByTestId("perfect-shift-game");
     await expect(gameSection).toBeVisible();
     await gameSection
       .getByRole("button", { name: /Старт — поймать скидку/i })
