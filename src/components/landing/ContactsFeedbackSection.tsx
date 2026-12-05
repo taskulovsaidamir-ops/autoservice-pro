@@ -5,6 +5,7 @@ import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { AnimatedWords } from "@/components/motion/AnimatedWords";
 import { Magnetic } from "@/components/motion/Magnetic";
+import type { WonPromo } from "@/components/landing/PerfectShiftGameSection";
 import { useTelegramMiniApp } from "@/components/TelegramMiniAppProvider";
 import type { ContactsContent } from "@/db/schema";
 import type { ServiceItem } from "@/lib/default-data";
@@ -27,6 +28,7 @@ interface ContactsFeedbackSectionProps {
   services: ServiceItem[];
   selectedService: string;
   onChangeService: (value: string) => void;
+  appliedPromo?: WonPromo | null;
   onSubmitFeedback?: (payload: FeedbackSubmitPayload) => Promise<void>;
 }
 
@@ -35,6 +37,7 @@ export function ContactsFeedbackSection({
   services,
   selectedService,
   onChangeService,
+  appliedPromo,
   onSubmitFeedback,
 }: ContactsFeedbackSectionProps) {
   const { isTelegram, initData, user } = useTelegramMiniApp();
@@ -77,12 +80,15 @@ export function ContactsFeedbackSection({
 
     setSubmitting(true);
     try {
+      const promoPrefix = appliedPromo
+        ? `[Промокод: ${appliedPromo.code} | Скидка -${appliedPromo.percent}%] `
+        : "";
       const payload: FeedbackSubmitPayload = {
         name: name.trim(),
         phone: formatUzPhone(phone),
         carModel: carModel.trim(),
         serviceTitle: serviceTitle.trim(),
-        message: message.trim(),
+        message: `${promoPrefix}${message.trim()}`,
         source: isTelegram ? "telegram_mini_app" : "web",
         initData: isTelegram && initData ? initData : undefined,
         telegramUserId: user?.id ? String(user.id) : undefined,
@@ -211,6 +217,15 @@ export function ContactsFeedbackSection({
             <p className="mt-1 text-sm text-[var(--ink-muted)]">
               Оставьте номер в формате +998 — перезвоним в течение 10 минут.
             </p>
+
+            {appliedPromo && (
+              <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--success)]/40 bg-[var(--success-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--success)]">
+                <span>
+                  Скидка -{appliedPromo.percent}% применена к вашей заявке
+                </span>
+                <span className="font-mono">{appliedPromo.code}</span>
+              </div>
+            )}
 
             <AnimatePresence>
               {submitted && (

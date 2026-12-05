@@ -12,6 +12,7 @@ interface HeaderProps {
 
 const NAV_LINKS = [
   { href: "#services", label: "Услуги" },
+  { href: "#game", label: "Игра -15%" },
   { href: "#about", label: "О техцентре" },
   { href: "#process", label: "Этапы" },
   { href: "#testimonials", label: "Отзывы" },

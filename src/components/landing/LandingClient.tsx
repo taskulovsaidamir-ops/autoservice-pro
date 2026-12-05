@@ -10,6 +10,10 @@ import {
 import { Footer } from "@/components/landing/Footer";
 import { Header } from "@/components/landing/Header";
 import { HeroSection } from "@/components/landing/HeroSection";
+import {
+  PerfectShiftGameSection,
+  type WonPromo,
+} from "@/components/landing/PerfectShiftGameSection";
 import { ProcessSection } from "@/components/landing/ProcessSection";
 import { ServicesSection } from "@/components/landing/ServicesSection";
 import { StatsAndAboutSection } from "@/components/landing/StatsAndAboutSection";
@@ -35,6 +39,7 @@ export function LandingClient({
   const [selectedServiceTitle, setSelectedServiceTitle] = useState(
     initialServices[0]?.title ?? ""
   );
+  const [appliedPromo, setAppliedPromo] = useState<WonPromo | null>(null);
   const [assistantQuickPrompt, setAssistantQuickPrompt] = useState<{
     id: number;
     text: string;
@@ -42,6 +47,12 @@ export function LandingClient({
 
   const handleSelectServiceForBooking = (title: string) => {
     setSelectedServiceTitle(title);
+    const contactsEl = document.getElementById("contacts");
+    contactsEl?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleApplyDiscount = (promo: WonPromo) => {
+    setAppliedPromo(promo);
     const contactsEl = document.getElementById("contacts");
     contactsEl?.scrollIntoView({ behavior: "smooth" });
   };
@@ -92,6 +103,8 @@ export function LandingClient({
           onSelectServiceForBooking={handleSelectServiceForBooking}
         />
 
+        <PerfectShiftGameSection onApplyDiscount={handleApplyDiscount} />
+
         <ProcessSection process={initialContent.process} />
 
         <TestimonialsSection testimonials={initialContent.testimonials} />
@@ -101,6 +114,7 @@ export function LandingClient({
           services={initialServices}
           selectedService={selectedServiceTitle}
           onChangeService={setSelectedServiceTitle}
+          appliedPromo={appliedPromo}
           onSubmitFeedback={handleSubmitFeedback}
         />
       </main>
