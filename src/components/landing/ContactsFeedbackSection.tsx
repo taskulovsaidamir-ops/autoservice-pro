@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { AnimatedWords } from "@/components/motion/AnimatedWords";
+import { Magnetic } from "@/components/motion/Magnetic";
 import { useTelegramMiniApp } from "@/components/TelegramMiniAppProvider";
 import type { ContactsContent } from "@/db/schema";
 import type { ServiceItem } from "@/lib/default-data";
@@ -123,9 +125,11 @@ export function ContactsFeedbackSection({
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
             Контакты и запись
           </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-            Приезжайте в техцентр или оставьте заявку онлайн
-          </h2>
+          <AnimatedWords
+            as="h2"
+            text="Приезжайте в техцентр или оставьте заявку онлайн"
+            className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl"
+          />
           <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
             Заявки с формы поступают менеджеру в админ-панель и дублируются в
             нашего Telegram-бота для мгновенного подтверждения времени.
@@ -318,18 +322,20 @@ export function ContactsFeedbackSection({
                 />
               </label>
 
-              <motion.button
-                type="submit"
-                disabled={submitting}
-                whileHover={{ y: -1, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto"
-              >
-                <Send className="h-4 w-4" />
-                <span>
-                  {submitting ? "Отправка заявки..." : "Отправить заявку"}
-                </span>
-              </motion.button>
+              <Magnetic className="w-full sm:w-auto">
+                <motion.button
+                  type="submit"
+                  disabled={submitting}
+                  whileHover={{ y: -1, scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>
+                    {submitting ? "Отправка заявки..." : "Отправить заявку"}
+                  </span>
+                </motion.button>
+              </Magnetic>
             </form>
           </div>
         </motion.div>

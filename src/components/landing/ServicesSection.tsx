@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { AnimatedWords } from "@/components/motion/AnimatedWords";
+import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import type { ServiceItem } from "@/lib/default-data";
 import { formatUzs } from "@/lib/format";
 
@@ -52,9 +54,11 @@ export function ServicesSection({
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
               Прайс-лист UZS
             </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-              Услуги и фиксированные цены в сумах
-            </h2>
+            <AnimatedWords
+              as="h2"
+              text="Услуги и фиксированные цены в сумах"
+              className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl"
+            />
           </div>
           <p className="max-w-md text-sm text-[var(--ink-muted)]">
             Окончательная смета согласовывается до начала ремонта. Работаем с
@@ -112,49 +116,54 @@ export function ServicesSection({
                   delay: Math.min(idx * 0.04, 0.2),
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                whileHover={{ y: -5 }}
-                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]/60"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                      {service.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--ink-muted)]">
-                      <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      {service.duration}
-                    </span>
+                <SpotlightCard
+                  tiltStrength={5}
+                  className="group flex h-full flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]/60"
+                >
+                  <div className="flex h-full flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                          {service.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--ink-muted)]">
+                          <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
+                          {service.duration}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-4 text-lg font-bold leading-snug text-[var(--ink)]">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+                        {service.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4">
+                      <div>
+                        <span className="block text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                          Стоимость
+                        </span>
+                        <span className="font-mono text-lg font-bold text-[var(--ink)]">
+                          от {formatUzs(service.priceFrom)}
+                        </span>
+                      </div>
+
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.04 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => onSelectServiceForBooking(service.title)}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#ffffff]"
+                      >
+                        <span>Записаться</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </motion.button>
+                    </div>
                   </div>
-
-                  <h3 className="mt-4 text-lg font-bold leading-snug text-[var(--ink)]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-                    {service.description}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4">
-                  <div>
-                    <span className="block text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                      Стоимость
-                    </span>
-                    <span className="font-mono text-lg font-bold text-[var(--ink)]">
-                      от {formatUzs(service.priceFrom)}
-                    </span>
-                  </div>
-
-                  <motion.button
-                    type="button"
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => onSelectServiceForBooking(service.title)}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#ffffff]"
-                  >
-                    <span>Записаться</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </motion.button>
-                </div>
+                </SpotlightCard>
               </motion.article>
             ))}
           </AnimatePresence>

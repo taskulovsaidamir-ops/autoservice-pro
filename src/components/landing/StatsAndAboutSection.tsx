@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "motion/react";
+import { AnimatedWords } from "@/components/motion/AnimatedWords";
+import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import type { AboutContent, StatsContent } from "@/db/schema";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -100,9 +102,11 @@ export function StatsAndAboutSection({
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
               {about.eyebrow}
             </p>
-            <h2 className="mt-3 text-2xl font-bold leading-tight tracking-tight text-[var(--ink)] sm:text-4xl">
-              {about.title}
-            </h2>
+            <AnimatedWords
+              as="h2"
+              text={about.title}
+              className="mt-3 text-2xl font-bold leading-tight tracking-tight text-[var(--ink)] sm:text-4xl"
+            />
             <p className="mt-4 text-base leading-relaxed text-[var(--ink-muted)]">
               {about.description}
             </p>
@@ -123,18 +127,21 @@ export function StatsAndAboutSection({
                   delay: index * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                whileHover={{ y: -4 }}
-                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6 transition-colors hover:border-[var(--accent)]/60"
               >
-                <span className="font-mono text-xs font-semibold text-[var(--accent)]">
-                  0{index + 1}
-                </span>
-                <h3 className="mt-2 text-base font-bold text-[var(--ink)]">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-                  {feature.description}
-                </p>
+                <SpotlightCard
+                  tiltStrength={5}
+                  className="h-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6 transition-colors hover:border-[var(--accent)]/60"
+                >
+                  <span className="font-mono text-xs font-semibold text-[var(--accent)]">
+                    0{index + 1}
+                  </span>
+                  <h3 className="mt-2 text-base font-bold text-[var(--ink)]">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+                    {feature.description}
+                  </p>
+                </SpotlightCard>
               </motion.div>
             ))}
           </div>

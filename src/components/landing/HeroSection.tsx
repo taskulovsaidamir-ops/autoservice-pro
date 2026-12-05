@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ArrowRight, CheckCircle2, Clock, MessageSquareText, Wrench } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatedWords } from "@/components/motion/AnimatedWords";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import type { HeroContent } from "@/db/schema";
 import type { ServiceItem } from "@/lib/default-data";
 import { formatUzs } from "@/lib/format";
@@ -103,12 +106,13 @@ export function HeroSection({
             <span>{hero.badge}</span>
           </div>
 
-          <h1
-            data-hero-enter
-            className="text-3xl font-extrabold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-[54px]"
-          >
-            {hero.title}
-          </h1>
+          <div data-hero-enter>
+            <AnimatedWords
+              as="h1"
+              text={hero.title}
+              className="text-3xl font-extrabold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-[54px]"
+            />
+          </div>
 
           <p
             data-hero-enter
@@ -121,23 +125,27 @@ export function HeroSection({
             data-hero-enter
             className="mt-8 flex flex-wrap items-center gap-3.5"
           >
-            <motion.a
-              href="#contacts"
-              whileHover={{ y: -2, scale: 1.01 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#ffffff] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
-            >
-              <span>{hero.primaryCta}</span>
-              <ArrowRight className="h-4 w-4" />
-            </motion.a>
-            <motion.a
-              href="#services"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)]/90 px-6 py-3.5 text-sm font-semibold text-[var(--ink)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)]"
-            >
-              <span>{hero.secondaryCta}</span>
-            </motion.a>
+            <Magnetic>
+              <motion.a
+                href="#contacts"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#ffffff] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
+              >
+                <span>{hero.primaryCta}</span>
+                <ArrowRight className="h-4 w-4" />
+              </motion.a>
+            </Magnetic>
+            <Magnetic>
+              <motion.a
+                href="#services"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)]/90 px-6 py-3.5 text-sm font-semibold text-[var(--ink)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)]"
+              >
+                <span>{hero.secondaryCta}</span>
+              </motion.a>
+            </Magnetic>
           </div>
 
           <ul
@@ -157,9 +165,8 @@ export function HeroSection({
         </div>
 
         <div data-hero-enter className="lg:col-span-5">
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+          <SpotlightCard
+            tiltStrength={5}
             className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/92 p-6 backdrop-blur-xl sm:p-7"
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
@@ -259,7 +266,7 @@ export function HeroSection({
                 </div>
               </div>
             )}
-          </motion.div>
+          </SpotlightCard>
         </div>
       </div>
     </section>

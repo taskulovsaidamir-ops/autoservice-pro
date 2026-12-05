@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { Magnetic } from "@/components/motion/Magnetic";
 import type { ChatMessageItem, QaEntryItem } from "@/lib/default-data";
 
 interface AiAssistantWidgetProps {
@@ -448,22 +449,24 @@ export function AiAssistantWidget({
         )}
       </AnimatePresence>
 
-      <motion.button
-        type="button"
-        whileHover={{ y: -3, scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-        aria-label={isOpen ? "Закрыть ИИ-ассистента" : "Открыть ИИ-ассистента"}
-        className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/60 bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#ffffff]"
-      >
-        <MessageSquareText className="h-4 w-4 text-[var(--accent)]" />
-        <span>ИИ-ассистент</span>
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
-        </span>
-      </motion.button>
+      <Magnetic strength={0.22}>
+        <motion.button
+          type="button"
+          whileHover={{ y: -3, scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? "Закрыть ИИ-ассистента" : "Открыть ИИ-ассистента"}
+          className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/60 bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#ffffff]"
+        >
+          <MessageSquareText className="h-4 w-4 text-[var(--accent)]" />
+          <span>ИИ-ассистент</span>
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+          </span>
+        </motion.button>
+      </Magnetic>
     </div>
   );
 }

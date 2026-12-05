@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AiAssistantWidget } from "@/components/AiAssistantWidget";
+import { BrandsMarquee } from "@/components/landing/BrandsMarquee";
 import {
   ContactsFeedbackSection,
   type FeedbackSubmitPayload,
@@ -13,6 +14,7 @@ import { ProcessSection } from "@/components/landing/ProcessSection";
 import { ServicesSection } from "@/components/landing/ServicesSection";
 import { StatsAndAboutSection } from "@/components/landing/StatsAndAboutSection";
 import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
+import { CursorSpotlight } from "@/components/motion/CursorSpotlight";
 import type {
   QaEntryItem,
   ServiceItem,
@@ -62,7 +64,9 @@ export function LandingClient({
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      <CursorSpotlight />
+
       <Header
         brandName={initialContent.contacts.brandName}
         phone={initialContent.contacts.phone}
@@ -75,6 +79,8 @@ export function LandingClient({
           onSelectServiceForBooking={handleSelectServiceForBooking}
           onAskAssistant={handleAskAssistant}
         />
+
+        <BrandsMarquee />
 
         <StatsAndAboutSection
           stats={initialContent.stats}
