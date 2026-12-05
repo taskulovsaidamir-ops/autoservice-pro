@@ -307,8 +307,11 @@ export function AiAssistantWidget({
                 const canMutate = msg.id > 0;
 
                 return (
-                  <div
+                  <motion.div
                     key={msg.id}
+                    initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     data-testid="chat-message-item"
                     className={`flex flex-col ${
                       isUser ? "items-end" : "items-start"
@@ -317,7 +320,7 @@ export function AiAssistantWidget({
                     <div
                       className={`group max-w-[88%] rounded-xl border px-3.5 py-2.5 text-sm ${
                         isUser
-                          ? "border-[var(--surface-dark)] bg-[var(--surface-dark)] text-[var(--ink-on-dark)]"
+                          ? "border-[var(--accent)]/60 bg-[var(--accent)] text-[#ffffff]"
                           : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
                       }`}
                     >
@@ -405,7 +408,7 @@ export function AiAssistantWidget({
                         </div>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
 
@@ -436,7 +439,7 @@ export function AiAssistantWidget({
                 type="submit"
                 disabled={isSending || !inputValue.trim()}
                 aria-label="Отправить вопрос"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--surface)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[#ffffff] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -447,16 +450,19 @@ export function AiAssistantWidget({
 
       <motion.button
         type="button"
-        whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.98 }}
+        whileHover={{ y: -3, scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-label={isOpen ? "Закрыть ИИ-ассистента" : "Открыть ИИ-ассистента"}
-        className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-dark)] bg-[var(--surface-dark)] px-4 py-3 text-sm font-semibold text-[var(--ink-on-dark)] transition-colors hover:bg-[var(--accent)]"
+        className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/60 bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#ffffff]"
       >
         <MessageSquareText className="h-4 w-4 text-[var(--accent)]" />
         <span>ИИ-ассистент</span>
-        <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+        </span>
       </motion.button>
     </div>
   );

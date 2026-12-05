@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useTelegramMiniApp } from "@/components/TelegramMiniAppProvider";
 import type { ContactsContent } from "@/db/schema";
 import type { ServiceItem } from "@/lib/default-data";
@@ -61,7 +62,9 @@ export function ContactsFeedbackSection({
     }
 
     if (!isValidUzPhone(phone)) {
-      setError("Введите корректный номер телефона в формате +998 (XX) XXX-XX-XX.");
+      setError(
+        "Введите корректный номер телефона в формате +998 (XX) XXX-XX-XX."
+      );
       return;
     }
 
@@ -110,7 +113,13 @@ export function ContactsFeedbackSection({
       className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-24"
     >
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-        <div className="lg:col-span-5">
+        <motion.div
+          initial={{ opacity: 0, x: -24 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-5"
+        >
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
             Контакты и запись
           </p>
@@ -171,10 +180,16 @@ export function ContactsFeedbackSection({
               </div>
             </div>
           </dl>
-        </div>
+        </motion.div>
 
-        <div className="lg:col-span-7">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+        <motion.div
+          initial={{ opacity: 0, x: 24 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-7"
+        >
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xl font-bold text-[var(--ink)]">
                 Форма обратной связи и записи на сервис
@@ -193,21 +208,26 @@ export function ContactsFeedbackSection({
               Оставьте номер в формате +998 — перезвоним в течение 10 минут.
             </p>
 
-            {submitted && (
-              <div
-                role="status"
-                className="mt-5 flex items-start gap-3 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-4 text-sm text-[var(--success)]"
-              >
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-                <div>
-                  <p className="font-semibold">Заявка принята!</p>
-                  <p className="mt-0.5 text-xs">
-                    Мы зафиксировали ваше обращение. Мастер свяжется с вами по
-                    указанному номеру +998.
-                  </p>
-                </div>
-              </div>
-            )}
+            <AnimatePresence>
+              {submitted && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  role="status"
+                  className="mt-5 flex items-start gap-3 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-4 text-sm text-[var(--success)]"
+                >
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+                  <div>
+                    <p className="font-semibold">Заявка принята!</p>
+                    <p className="mt-0.5 text-xs">
+                      Мы зафиксировали ваше обращение. Мастер свяжется с вами по
+                      указанному номеру +998.
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {error && (
               <div
@@ -298,19 +318,21 @@ export function ContactsFeedbackSection({
                 />
               </label>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[var(--surface)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto"
+                whileHover={{ y: -1, scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto"
               >
                 <Send className="h-4 w-4" />
                 <span>
                   {submitting ? "Отправка заявки..." : "Отправить заявку"}
                 </span>
-              </button>
+              </motion.button>
             </form>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

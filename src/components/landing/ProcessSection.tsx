@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "motion/react";
 import type { ProcessContent } from "@/db/schema";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,22 +24,8 @@ export function ProcessSection({ process }: ProcessSectionProps) {
       gsap.from("[data-process-line]", {
         scaleX: 0,
         transformOrigin: "left center",
-        duration: 0.9,
+        duration: 1.0,
         ease: "power2.out",
-        scrollTrigger: {
-          trigger: "[data-process-grid]",
-          start: "top 82%",
-          once: true,
-        },
-      });
-
-      gsap.from("[data-process-step]", {
-        y: 24,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.12,
-        ease: "power3.out",
-        clearProps: "transform",
         scrollTrigger: {
           trigger: "[data-process-grid]",
           start: "top 82%",
@@ -57,27 +44,41 @@ export function ProcessSection({ process }: ProcessSectionProps) {
       className="border-b border-[var(--border-dark)] bg-[var(--surface-dark)] py-16 text-[var(--ink-on-dark)] sm:py-24"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-2xl"
+        >
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
             {process.eyebrow}
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">
             {process.title}
           </h2>
-        </div>
+        </motion.div>
 
         <div data-process-grid className="relative mt-12">
           <div
             data-process-line
-            className="mb-8 hidden h-px w-full bg-[var(--border-dark)] lg:block"
+            className="mb-8 hidden h-[2px] w-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent)]/50 to-[var(--border-dark)] lg:block"
           />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {process.steps.map((step) => (
-              <div
+            {process.steps.map((step, idx) => (
+              <motion.div
                 key={step.step}
-                data-process-step
-                className="rounded-xl border border-[var(--border-dark)] bg-[var(--surface-dark-elevated)] p-6"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.45,
+                  delay: idx * 0.1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{ y: -4 }}
+                className="rounded-xl border border-[var(--border-dark)] bg-[var(--surface-dark-elevated)] p-6 transition-colors hover:border-[var(--accent)]/60"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-sm font-bold text-[var(--accent)]">
@@ -91,7 +92,7 @@ export function ProcessSection({ process }: ProcessSectionProps) {
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-on-dark-muted)]">
                   {step.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

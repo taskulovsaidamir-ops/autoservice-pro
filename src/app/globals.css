@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --surface-muted: #eceae3;
-  --surface-dark: #111315;
-  --surface-dark-elevated: #1b1f23;
-  --ink: #111315;
-  --ink-muted: #555b63;
-  --ink-on-dark: #f4f3ee;
-  --ink-on-dark-muted: #a6adb6;
-  --accent: #c84b1f;
-  --accent-hover: #a93c16;
-  --accent-soft: #f7e8e2;
-  --border: #dcd9d0;
-  --border-dark: #2a3037;
-  --success: #16794f;
-  --success-soft: #e6f4ed;
-  --warning: #a15c07;
-  --warning-soft: #fbf2e3;
-  --danger: #b42318;
-  --danger-soft: #fdecea;
+  --bg: #0b0d10;
+  --surface: #13171d;
+  --surface-muted: #1b212a;
+  --surface-dark: #07090c;
+  --surface-dark-elevated: #141921;
+  --ink: #f2f4f7;
+  --ink-muted: #9aa3af;
+  --ink-on-dark: #f2f4f7;
+  --ink-on-dark-muted: #9aa3af;
+  --accent: #e85d2a;
+  --accent-hover: #ff6e3a;
+  --accent-soft: rgba(232, 93, 42, 0.16);
+  --border: #232a35;
+  --border-dark: #232a35;
+  --success: #2dd488;
+  --success-soft: rgba(45, 212, 136, 0.14);
+  --warning: #f5b942;
+  --warning-soft: rgba(245, 185, 66, 0.14);
+  --danger: #f05252;
+  --danger-soft: rgba(240, 82, 82, 0.14);
 }
 
 @theme inline {
@@ -37,6 +37,7 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {

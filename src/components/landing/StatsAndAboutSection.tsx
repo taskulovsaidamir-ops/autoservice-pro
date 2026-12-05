@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "motion/react";
 import type { AboutContent, StatsContent } from "@/db/schema";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,7 +32,7 @@ export function StatsAndAboutSection({
         const obj = { val: 0 };
         gsap.to(obj, {
           val: target,
-          duration: 1.3,
+          duration: 1.4,
           ease: "power2.out",
           scrollTrigger: {
             trigger: el,
@@ -44,20 +45,6 @@ export function StatsAndAboutSection({
             )}${suffix}`;
           },
         });
-      });
-
-      gsap.from("[data-about-card]", {
-        y: 24,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: "[data-about-grid]",
-          start: "top 85%",
-          once: true,
-        },
       });
     }, root);
 
@@ -72,10 +59,19 @@ export function StatsAndAboutSection({
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-4 border-b border-[var(--border)] pb-12 lg:grid-cols-4 lg:gap-6">
-          {stats.items.map((item) => (
-            <div
+          {stats.items.map((item, idx) => (
+            <motion.div
               key={item.label}
-              className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-5"
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{
+                duration: 0.45,
+                delay: idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              whileHover={{ y: -3, borderColor: "var(--accent)" }}
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-5 transition-colors"
             >
               <div
                 data-stat-value
@@ -89,12 +85,18 @@ export function StatsAndAboutSection({
               <p className="mt-2 text-xs font-medium text-[var(--ink-muted)] sm:text-sm">
                 {item.label}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5"
+          >
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
               {about.eyebrow}
             </p>
@@ -104,17 +106,25 @@ export function StatsAndAboutSection({
             <p className="mt-4 text-base leading-relaxed text-[var(--ink-muted)]">
               {about.description}
             </p>
-          </div>
+          </motion.div>
 
           <div
             data-about-grid
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7"
           >
             {about.features.map((feature, index) => (
-              <div
+              <motion.div
                 key={feature.title}
-                data-about-card
-                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6 transition-transform duration-200 hover:-translate-y-0.5"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.45,
+                  delay: index * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{ y: -4 }}
+                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6 transition-colors hover:border-[var(--accent)]/60"
               >
                 <span className="font-mono text-xs font-semibold text-[var(--accent)]">
                   0{index + 1}
@@ -125,7 +135,7 @@ export function StatsAndAboutSection({
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
                   {feature.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

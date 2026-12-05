@@ -19,24 +19,24 @@ export function Footer({ contacts }: FooterProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs text-[var(--ink-on-dark-muted)]">
-          <span className="font-mono">{contacts.phone}</span>
+          <span className="font-mono whitespace-nowrap">{contacts.phone}</span>
           <a
             href="#services"
-            className="transition-colors hover:text-[var(--ink-on-dark)]"
+            className="whitespace-nowrap transition-colors hover:text-[var(--ink-on-dark)]"
           >
             Прайс UZS
           </a>
           <a
             href="#contacts"
-            className="transition-colors hover:text-[var(--ink-on-dark)]"
+            className="whitespace-nowrap transition-colors hover:text-[var(--ink-on-dark)]"
           >
             Обратная связь
           </a>
           <Link
             href="/admin"
-            className="font-semibold text-[var(--accent)] hover:underline"
+            className="whitespace-nowrap font-mono font-semibold tracking-wider text-[var(--accent)] hover:underline"
           >
-            Админ-панель
+            ADMIN
           </Link>
         </div>
       </div>

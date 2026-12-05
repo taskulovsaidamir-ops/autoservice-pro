@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ArrowRight, CheckCircle2, Clock, MessageSquareText, Wrench } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import type { HeroContent } from "@/db/schema";
 import type { ServiceItem } from "@/lib/default-data";
 import { formatUzs } from "@/lib/format";
@@ -30,6 +31,12 @@ export function HeroSection({
   const selectedService =
     activeServices.find((s) => s.id === selectedServiceId) ?? activeServices[0];
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const videoY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+
   useEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
@@ -40,10 +47,10 @@ export function HeroSection({
 
     const ctx = gsap.context(() => {
       gsap.from("[data-hero-enter]", {
-        y: 22,
+        y: 28,
         opacity: 0,
-        duration: 0.72,
-        stagger: 0.08,
+        duration: 0.8,
+        stagger: 0.09,
         ease: "power3.out",
         clearProps: "transform",
       });
@@ -57,33 +64,42 @@ export function HeroSection({
       ref={sectionRef}
       className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--bg)] py-14 sm:py-20 lg:py-24"
     >
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        poster="/hero-bg-poster.jpg"
+      <motion.div
+        style={{ y: videoY }}
         aria-hidden="true"
-        data-testid="hero-bg-video"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+        className="pointer-events-none absolute -inset-y-10 inset-x-0"
       >
-        <source src="/hero-bg.mp4" type="video/mp4" />
-      </video>
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/hero-bg-poster.jpg"
+          aria-hidden="true"
+          data-testid="hero-bg-video"
+          className="h-full w-full object-cover opacity-75"
+        >
+          <source src="/hero-bg.mp4" type="video/mp4" />
+        </video>
+      </motion.div>
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg)]/85 via-[var(--bg)]/65 to-[var(--bg)]/55"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg)]/90 via-[var(--bg)]/65 to-[var(--bg)]/50"
       />
 
       <div className="relative z-10 mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         <div className="lg:col-span-7">
           <div
             data-hero-enter
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] backdrop-blur-md"
           >
-            <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+            </span>
             <span>{hero.badge}</span>
           </div>
 
@@ -105,19 +121,23 @@ export function HeroSection({
             data-hero-enter
             className="mt-8 flex flex-wrap items-center gap-3.5"
           >
-            <a
+            <motion.a
               href="#contacts"
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[var(--surface)] transition-colors duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] active:translate-y-0"
+              whileHover={{ y: -2, scale: 1.01 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#ffffff] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
             >
               <span>{hero.primaryCta}</span>
               <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
+            </motion.a>
+            <motion.a
               href="#services"
-              className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-6 py-3.5 text-sm font-semibold text-[var(--ink)] transition-colors duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)]/90 px-6 py-3.5 text-sm font-semibold text-[var(--ink)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)]"
             >
               <span>{hero.secondaryCta}</span>
-            </a>
+            </motion.a>
           </div>
 
           <ul
@@ -137,7 +157,11 @@ export function HeroSection({
         </div>
 
         <div data-hero-enter className="lg:col-span-5">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-7">
+          <motion.div
+            whileHover={{ y: -3 }}
+            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/92 p-6 backdrop-blur-xl sm:p-7"
+          >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -152,7 +176,7 @@ export function HeroSection({
                   </h2>
                 </div>
               </div>
-              <span className="rounded bg-[var(--surface-muted)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--ink)]">
+              <span className="rounded bg-[var(--surface-muted)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--accent)]">
                 UZS
               </span>
             </div>
@@ -177,52 +201,65 @@ export function HeroSection({
                   </select>
                 </label>
 
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-medium text-[var(--ink-muted)]">
-                      Ориентировочная цена
-                    </span>
-                    <span className="font-mono text-2xl font-bold text-[var(--ink)]">
-                      от {formatUzs(selectedService.priceFrom)}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-[var(--ink-muted)]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      Время: {selectedService.duration}
-                    </span>
-                    <span>{selectedService.category}</span>
-                  </div>
-                  <p className="mt-3 border-t border-[var(--border)] pt-3 text-xs leading-relaxed text-[var(--ink-muted)]">
-                    {selectedService.description}
-                  </p>
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={selectedService.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-4"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-medium text-[var(--ink-muted)]">
+                        Ориентировочная цена
+                      </span>
+                      <span className="font-mono text-2xl font-bold text-[var(--ink)]">
+                        от {formatUzs(selectedService.priceFrom)}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-xs text-[var(--ink-muted)]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        Время: {selectedService.duration}
+                      </span>
+                      <span>{selectedService.category}</span>
+                    </div>
+                    <p className="mt-3 border-t border-[var(--border)] pt-3 text-xs leading-relaxed text-[var(--ink-muted)]">
+                      {selectedService.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => onSelectServiceForBooking(selectedService.title)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--surface-dark)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-on-dark)] transition-colors hover:bg-[var(--accent)]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[var(--accent-hover)]"
                   >
                     <span>Записаться</span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() =>
                       onAskAssistant(
                         `Сколько стоит "${selectedService.title}" и когда можно приехать?`
                       )
                     }
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
                   >
                     <MessageSquareText className="h-3.5 w-3.5 text-[var(--accent)]" />
                     <span>Спросить ИИ</span>
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
